@@ -1,0 +1,61 @@
+question_id,question,category,difficulty,semantic_target
+Q001,How many orders are in the dataset?,basic,easy,order_count
+Q002,How many products are in the product catalog?,basic,easy,product_count
+Q003,How many sellers are in the dataset?,basic,easy,seller_count
+Q004,How many order items are recorded?,basic,easy,order_item_count
+Q005,How many payment records are recorded?,basic,easy,payment_record_count
+Q006,How many reviews are recorded?,basic,easy,review_count
+Q007,How many orders have a delivered status?,basic,easy,delivered_order_count
+Q008,How many orders have a canceled status?,basic,easy,order_status
+Q009,How many distinct payment types are used?,basic,easy,payment_type
+Q010,How many distinct product categories are represented in the products table?,basic,easy,product_category
+Q011,What is the total merchandise revenue excluding freight?,aggregation,medium,gross_revenue
+Q012,What is the total freight value across all order items?,aggregation,medium,freight_revenue
+Q013,What is the total merchandise value including freight?,aggregation,medium,total_order_item_value
+Q014,What is the total amount recorded in customer payments?,aggregation,medium,total_payments
+Q015,What is the average review score?,aggregation,easy,average_review_score
+Q016,What is the average product price across order items?,aggregation,easy,average_item_price
+Q017,What is the average freight value per order item?,aggregation,easy,average_freight
+Q018,What is the highest payment value recorded?,aggregation,easy,payment_value
+Q019,What is the highest product price recorded in an order item?,aggregation,easy,item_price
+Q020,What is the average number of payment installments?,aggregation,easy,payment_installments
+Q021,Which customer state has the most orders?,joins,medium,customer_state
+Q022,Which seller state has the most order items sold?,joins,medium,seller_state
+Q023,Which English product category has the highest merchandise revenue?,joins,hard,gross_revenue
+Q024,Which English product category has the largest number of order items sold?,joins,hard,product_category
+Q025,Which seller has the highest merchandise revenue?,joins,medium,gross_revenue
+Q026,How many orders contain more than one order item?,joins,medium,order_grain
+Q027,What is the average review score for delivered orders?,joins,medium,average_review_score
+Q028,Which customer state generated the highest merchandise revenue?,joins,hard,gross_revenue
+Q029,Which payment type accounts for the highest total payment value?,joins,medium,total_payments
+Q030,Which English product category has the highest average review score?,joins,hard,product_category
+Q031,How many orders were purchased in 2017?,time,medium,order_count
+Q032,How many orders were purchased in 2018?,time,medium,order_count
+Q033,What was the merchandise revenue in 2017?,time,medium,gross_revenue
+Q034,What was the merchandise revenue in 2018?,time,medium,gross_revenue
+Q035,Which month had the largest number of orders?,time,medium,order_count
+Q036,Which month had the highest merchandise revenue?,time,hard,gross_revenue
+Q037,What was the average number of orders per month in 2017?,time,hard,order_count
+Q038,Which purchase month had the highest average review score?,time,hard,average_review_score
+Q039,How many unique customers placed orders?,business_metric,medium,unique_customer_count
+Q040,How many unique customers placed more than one order?,business_metric,hard,customer_identity
+Q041,What is the average order value excluding freight?,business_metric,hard,average_order_value
+Q042,What was the average order value in 2017?,business_metric,hard,average_order_value
+Q043,What was the average order value in 2018?,business_metric,hard,average_order_value
+Q044,What is the average delivery time in days for delivered orders?,business_metric,hard,average_delivery_days
+Q045,How many delivered orders arrived after their estimated delivery date?,business_metric,medium,late_delivery_count
+Q046,What percentage of delivered orders arrived late?,business_metric,hard,late_delivery_rate
+Q047,Which customer state has the highest average order value?,business_metric,hard,average_order_value
+Q048,Which English product category has the highest average order value?,business_metric,hard,average_order_value
+Q049,What is the average merchandise value of delivered orders?,business_metric,hard,average_order_value
+Q050,What is the average delivery time for orders purchased in 2018?,business_metric,hard,average_delivery_days
+Q051,What are total sales in the dataset?,semantic,hard,gross_revenue
+Q052,How many customers made purchases?,semantic,hard,unique_customer_count
+Q053,What is the average purchase value?,semantic,hard,average_order_value
+Q054,How much did customers pay in total?,semantic,hard,total_payments
+Q055,What is the average customer rating?,semantic,medium,average_review_score
+Q056,How many completed deliveries are there?,semantic,medium,delivered_order_count
+Q057,What is the average shipping charge per order?,semantic,hard,freight_revenue
+Q058,Which state has the highest sales?,semantic,hard,gross_revenue
+Q059,For each year what were total sales and total customer payments?,semantic,hard,avoid_fanout
+Q060,What were total merchandise revenue and total payment value for delivered orders?,semantic,hard,avoid_fanout

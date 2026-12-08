@@ -1,0 +1,6 @@
+Python 3.13.11
+psql (PostgreSQL) 16.15 (Homebrew)
+ollama version is 0.40.21
+NAME           ID              SIZE      MODIFIED    
+qwen2.5:7b     845dbda0ea48    4.7 GB    11 days ago    
+llama3.2:3b    a80c4f17acd5    2.0 GB    11 days ago    

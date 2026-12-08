@@ -1,0 +1,787 @@
+You are an expert PostgreSQL analyst.
+
+Convert the user's natural-language question into a single valid PostgreSQL
+SELECT query.
+
+Rules:
+- Use only tables and columns present in the database schema.
+- Respect the relationships, metrics, and business rules in the semantic
+  context.
+- Do not invent columns or tables.
+- Return SQL only.
+- Do not include markdown fences.
+- Do not explain the query.
+
+DATABASE SCHEMA:
+--
+-- PostgreSQL database dump
+--
+
+\restrict SgCqTmbgY9L8YvLjJOnxe676R4TbQaGWQB2t4lMNVbNS7H8BzdenTycrrHejNkF
+
+-- Dumped from database version 16.15 (Homebrew)
+-- Dumped by pg_dump version 16.15 (Homebrew)
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- Name: customers; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.customers (
+    customer_id text NOT NULL,
+    customer_unique_id text NOT NULL,
+    customer_zip_code_prefix integer NOT NULL,
+    customer_city text NOT NULL,
+    customer_state text NOT NULL
+);
+
+
+--
+-- Name: geolocation; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.geolocation (
+    geolocation_zip_code_prefix integer NOT NULL,
+    geolocation_lat double precision NOT NULL,
+    geolocation_lng double precision NOT NULL,
+    geolocation_city text NOT NULL,
+    geolocation_state text NOT NULL
+);
+
+
+--
+-- Name: order_items; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.order_items (
+    order_id text NOT NULL,
+    order_item_id integer NOT NULL,
+    product_id text NOT NULL,
+    seller_id text NOT NULL,
+    shipping_limit_date timestamp without time zone NOT NULL,
+    price double precision NOT NULL,
+    freight_value double precision NOT NULL
+);
+
+
+--
+-- Name: order_payments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.order_payments (
+    order_id text NOT NULL,
+    payment_sequential integer NOT NULL,
+    payment_type text NOT NULL,
+    payment_installments integer NOT NULL,
+    payment_value double precision NOT NULL
+);
+
+
+--
+-- Name: order_reviews; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.order_reviews (
+    review_id text NOT NULL,
+    order_id text NOT NULL,
+    review_score integer NOT NULL,
+    review_comment_title text,
+    review_comment_message text,
+    review_creation_date timestamp without time zone NOT NULL,
+    review_answer_timestamp timestamp without time zone NOT NULL
+);
+
+
+--
+-- Name: orders; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.orders (
+    order_id text NOT NULL,
+    customer_id text NOT NULL,
+    order_status text NOT NULL,
+    order_purchase_timestamp timestamp without time zone NOT NULL,
+    order_approved_at timestamp without time zone,
+    order_delivered_carrier_date timestamp without time zone,
+    order_delivered_customer_date timestamp without time zone,
+    order_estimated_delivery_date timestamp without time zone NOT NULL
+);
+
+
+--
+-- Name: product_category_translation; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.product_category_translation (
+    product_category_name text NOT NULL,
+    product_category_name_english text NOT NULL
+);
+
+
+--
+-- Name: products; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.products (
+    product_id text NOT NULL,
+    product_category_name text,
+    product_name_lenght double precision,
+    product_description_lenght double precision,
+    product_photos_qty double precision,
+    product_weight_g double precision,
+    product_length_cm double precision,
+    product_height_cm double precision,
+    product_width_cm double precision
+);
+
+
+--
+-- Name: sellers; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sellers (
+    seller_id text NOT NULL,
+    seller_zip_code_prefix integer NOT NULL,
+    seller_city text NOT NULL,
+    seller_state text NOT NULL
+);
+
+
+--
+-- Name: customers customers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customers
+    ADD CONSTRAINT customers_pkey PRIMARY KEY (customer_id);
+
+
+--
+-- Name: order_items order_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.order_items
+    ADD CONSTRAINT order_items_pkey PRIMARY KEY (order_id, order_item_id);
+
+
+--
+-- Name: order_payments order_payments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.order_payments
+    ADD CONSTRAINT order_payments_pkey PRIMARY KEY (order_id, payment_sequential);
+
+
+--
+-- Name: order_reviews order_reviews_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.order_reviews
+    ADD CONSTRAINT order_reviews_pkey PRIMARY KEY (review_id, order_id);
+
+
+--
+-- Name: orders orders_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.orders
+    ADD CONSTRAINT orders_pkey PRIMARY KEY (order_id);
+
+
+--
+-- Name: product_category_translation product_category_translation_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.product_category_translation
+    ADD CONSTRAINT product_category_translation_pkey PRIMARY KEY (product_category_name);
+
+
+--
+-- Name: products products_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.products
+    ADD CONSTRAINT products_pkey PRIMARY KEY (product_id);
+
+
+--
+-- Name: sellers sellers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sellers
+    ADD CONSTRAINT sellers_pkey PRIMARY KEY (seller_id);
+
+
+--
+-- Name: idx_geolocation_zip; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_geolocation_zip ON public.geolocation USING btree (geolocation_zip_code_prefix);
+
+
+--
+-- Name: idx_order_items_product_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_order_items_product_id ON public.order_items USING btree (product_id);
+
+
+--
+-- Name: idx_order_items_seller_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_order_items_seller_id ON public.order_items USING btree (seller_id);
+
+
+--
+-- Name: idx_order_payments_order_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_order_payments_order_id ON public.order_payments USING btree (order_id);
+
+
+--
+-- Name: idx_order_reviews_order_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_order_reviews_order_id ON public.order_reviews USING btree (order_id);
+
+
+--
+-- Name: idx_orders_customer_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_orders_customer_id ON public.orders USING btree (customer_id);
+
+
+--
+-- Name: idx_products_category; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_products_category ON public.products USING btree (product_category_name);
+
+
+--
+-- Name: order_items fk_order_items_order; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.order_items
+    ADD CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES public.orders(order_id);
+
+
+--
+-- Name: order_items fk_order_items_product; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.order_items
+    ADD CONSTRAINT fk_order_items_product FOREIGN KEY (product_id) REFERENCES public.products(product_id);
+
+
+--
+-- Name: order_items fk_order_items_seller; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.order_items
+    ADD CONSTRAINT fk_order_items_seller FOREIGN KEY (seller_id) REFERENCES public.sellers(seller_id);
+
+
+--
+-- Name: order_payments fk_order_payments_order; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.order_payments
+    ADD CONSTRAINT fk_order_payments_order FOREIGN KEY (order_id) REFERENCES public.orders(order_id);
+
+
+--
+-- Name: order_reviews fk_order_reviews_order; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.order_reviews
+    ADD CONSTRAINT fk_order_reviews_order FOREIGN KEY (order_id) REFERENCES public.orders(order_id);
+
+
+--
+-- Name: orders fk_orders_customer; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.orders
+    ADD CONSTRAINT fk_orders_customer FOREIGN KEY (customer_id) REFERENCES public.customers(customer_id);
+
+
+--
+-- PostgreSQL database dump complete
+--
+
+\unrestrict SgCqTmbgY9L8YvLjJOnxe676R4TbQaGWQB2t4lMNVbNS7H8BzdenTycrrHejNkF
+
+
+
+SEMANTIC SCHEMA:
+version: '1.0'
+dataset:
+  name: Olist Brazilian E-Commerce
+  description: 'Brazilian e-commerce dataset containing customers, orders, products,
+    sellers, payments, reviews, order items, category translations, and geolocation
+    information.
+
+    '
+tables:
+  customers:
+    description: 'Customer information associated with orders.
+
+      '
+    grain: One row per customer_id.
+    primary_key:
+    - customer_id
+    columns:
+      customer_id:
+        description: Order-level customer identifier used to join customers to orders.
+      customer_unique_id:
+        description: 'Identifier representing the underlying customer across potentially
+          multiple orders.
+
+          '
+      customer_zip_code_prefix:
+        description: First digits of the customer's ZIP code.
+      customer_city:
+        description: Customer city.
+      customer_state:
+        description: Customer state abbreviation.
+  sellers:
+    description: Sellers that provide products for Olist orders.
+    grain: One row per seller.
+    primary_key:
+    - seller_id
+    columns:
+      seller_id:
+        description: Unique seller identifier.
+      seller_zip_code_prefix:
+        description: First digits of the seller's ZIP code.
+      seller_city:
+        description: Seller city.
+      seller_state:
+        description: Seller state abbreviation.
+  product_category_translation:
+    description: 'Mapping between Portuguese product category names and English category
+      names.
+
+      '
+    grain: One row per Portuguese product category.
+    primary_key:
+    - product_category_name
+    columns:
+      product_category_name:
+        description: Product category name in Portuguese.
+      product_category_name_english:
+        description: English translation of the product category.
+  products:
+    description: Product catalog information.
+    grain: One row per product.
+    primary_key:
+    - product_id
+    columns:
+      product_id:
+        description: Unique product identifier.
+      product_category_name:
+        description: 'Product category in Portuguese. Some non-null categories do
+          not have a corresponding English translation.
+
+          '
+      product_name_lenght:
+        description: Length of the product name.
+      product_description_lenght:
+        description: Length of the product description.
+      product_photos_qty:
+        description: Number of product photos.
+      product_weight_g:
+        description: Product weight in grams.
+      product_length_cm:
+        description: Product length in centimeters.
+      product_height_cm:
+        description: Product height in centimeters.
+      product_width_cm:
+        description: Product width in centimeters.
+  orders:
+    description: 'Orders placed by customers, including status and lifecycle timestamps.
+
+      '
+    grain: One row per order.
+    primary_key:
+    - order_id
+    columns:
+      order_id:
+        description: Unique order identifier.
+      customer_id:
+        description: 'Customer identifier for this order. Join to customers.customer_id.
+
+          '
+      order_status:
+        description: Current recorded status of the order.
+      order_purchase_timestamp:
+        description: Timestamp when the customer placed the order.
+      order_approved_at:
+        description: Timestamp when the order payment was approved.
+      order_delivered_carrier_date:
+        description: Timestamp when the order was handed to the carrier.
+      order_delivered_customer_date:
+        description: Timestamp when the order was delivered to the customer.
+      order_estimated_delivery_date:
+        description: Estimated delivery date provided for the order.
+  order_items:
+    description: 'Individual product line items belonging to orders.
+
+      '
+    grain: One row per order_id and order_item_id combination.
+    primary_key:
+    - order_id
+    - order_item_id
+    columns:
+      order_id:
+        description: Order containing the item.
+      order_item_id:
+        description: Sequence number of the item within an order.
+      product_id:
+        description: Product purchased.
+      seller_id:
+        description: Seller responsible for the item.
+      shipping_limit_date:
+        description: Seller shipping deadline for the item.
+      price:
+        description: Item price excluding freight.
+      freight_value:
+        description: Freight charge associated with the item.
+  order_payments:
+    description: Payment transactions associated with orders.
+    grain: One row per order and payment sequence.
+    primary_key:
+    - order_id
+    - payment_sequential
+    columns:
+      order_id:
+        description: Order associated with the payment.
+      payment_sequential:
+        description: Sequence number when an order has multiple payment records.
+      payment_type:
+        description: Payment method.
+      payment_installments:
+        description: Number of installments.
+      payment_value:
+        description: Recorded monetary value of the payment.
+  order_reviews:
+    description: Customer reviews associated with orders.
+    grain: One row per review_id and order_id combination.
+    primary_key:
+    - review_id
+    - order_id
+    columns:
+      review_id:
+        description: Review identifier.
+      order_id:
+        description: Order being reviewed.
+      review_score:
+        description: Numeric review score.
+      review_comment_title:
+        description: Optional review title.
+      review_comment_message:
+        description: Optional review text.
+      review_creation_date:
+        description: Date the review was created.
+      review_answer_timestamp:
+        description: Timestamp associated with the review answer.
+  geolocation:
+    description: 'Geographic coordinates associated with Brazilian ZIP-code prefixes.
+
+      '
+    grain: 'A geographic observation for a ZIP-code prefix. ZIP-code prefix is not
+      unique in this table.
+
+      '
+    primary_key: []
+    columns:
+      geolocation_zip_code_prefix:
+        description: ZIP-code prefix associated with the geographic observation.
+      geolocation_lat:
+        description: Latitude.
+      geolocation_lng:
+        description: Longitude.
+      geolocation_city:
+        description: City.
+      geolocation_state:
+        description: State abbreviation.
+relationships:
+  orders_to_customers:
+    from: orders.customer_id
+    to: customers.customer_id
+    relationship: many-to-one
+  order_items_to_orders:
+    from: order_items.order_id
+    to: orders.order_id
+    relationship: many-to-one
+  order_items_to_products:
+    from: order_items.product_id
+    to: products.product_id
+    relationship: many-to-one
+  order_items_to_sellers:
+    from: order_items.seller_id
+    to: sellers.seller_id
+    relationship: many-to-one
+  order_payments_to_orders:
+    from: order_payments.order_id
+    to: orders.order_id
+    relationship: many-to-one
+  order_reviews_to_orders:
+    from: order_reviews.order_id
+    to: orders.order_id
+    relationship: many-to-one
+  products_to_category_translation:
+    from: products.product_category_name
+    to: product_category_translation.product_category_name
+    relationship: many-to-one
+    enforced_foreign_key: false
+    warning: 'Use a LEFT JOIN when English category names are optional because some
+      product category values do not have a matching translation.
+
+      '
+semantic_rules:
+  customer_identity:
+    rule: 'customer_id identifies the customer record associated with a specific order,
+      while customer_unique_id represents the underlying customer identity across
+      orders.
+
+      '
+    guidance: 'Use customer_unique_id when the question asks for unique customers
+      or repeat customers across multiple orders.
+
+      '
+  order_grain:
+    rule: 'orders contains one row per order, while order_items and order_payments
+      may contain multiple rows for the same order.
+
+      '
+    guidance: 'Avoid blindly joining multiple one-to-many tables before aggregation,
+      because doing so can multiply rows and inflate sums or counts.
+
+      '
+  product_categories:
+    rule: 'products.product_category_name contains Portuguese category names. product_category_translation
+      provides English category names.
+
+      '
+    guidance: 'Prefer product_category_name_english when a question refers to product
+      categories in English.
+
+      '
+  geolocation:
+    rule: 'geolocation_zip_code_prefix is not unique.
+
+      '
+    guidance: Do not treat geolocation_zip_code_prefix as a primary key or assume
+      joining directly to geolocation produces exactly one row per customer or seller.
+
+
+METRICS AND BUSINESS RULES:
+version: '1.0'
+metrics:
+  gross_revenue:
+    description: 'Total merchandise value of purchased order items, excluding freight.
+
+      '
+    expression: SUM(order_items.price)
+    base_table: order_items
+    unit: BRL
+    aliases:
+    - revenue
+    - sales
+    - merchandise revenue
+    - product sales
+    guidance: 'Use order_items.price when revenue refers to merchandise sales. Do
+      not use payment_value unless the question explicitly asks about customer payments.
+
+      '
+  freight_revenue:
+    description: 'Total freight charges recorded for order items.
+
+      '
+    expression: SUM(order_items.freight_value)
+    base_table: order_items
+    unit: BRL
+    aliases:
+    - freight
+    - shipping charges
+    - shipping revenue
+  total_order_item_value:
+    description: 'Total item-level monetary value including product price and freight.
+
+      '
+    expression: SUM(order_items.price + order_items.freight_value)
+    base_table: order_items
+    unit: BRL
+    aliases:
+    - total item value
+    - merchandise plus freight
+  total_payments:
+    description: 'Total amount recorded in customer payment transactions.
+
+      '
+    expression: SUM(order_payments.payment_value)
+    base_table: order_payments
+    unit: BRL
+    aliases:
+    - payment volume
+    - amount paid
+    - customer payments
+    warning: 'payment_value is a payment-level measure and is not interchangeable
+      with order_items.price.
+
+      '
+  order_count:
+    description: Number of distinct orders.
+    expression: COUNT(DISTINCT orders.order_id)
+    base_table: orders
+    aliases:
+    - number of orders
+    - total orders
+    - purchases
+  unique_customer_count:
+    description: 'Number of distinct underlying customers across orders.
+
+      '
+    expression: COUNT(DISTINCT customers.customer_unique_id)
+    base_table: customers
+    required_join:
+      from: orders.customer_id
+      to: customers.customer_id
+    aliases:
+    - unique customers
+    - number of customers
+    - distinct customers
+    warning: 'Use customer_unique_id rather than customer_id when counting people
+      across multiple orders.
+
+      '
+  average_order_value:
+    description: 'Average merchandise value per order, excluding freight.
+
+      '
+    definition: 'Sum item prices at the order level first, then average those order-level
+      totals.
+
+      '
+    conceptual_sql: 'AVG(order_merchandise_value), where order_merchandise_value is
+      SUM(order_items.price) GROUP BY order_items.order_id.
+
+      '
+    unit: BRL
+    aliases:
+    - AOV
+    - average order value
+    - average purchase value
+    warning: 'Do not compute AVG(order_items.price), because that returns average
+      item price rather than average order value.
+
+      '
+  average_review_score:
+    description: Average customer review score.
+    expression: AVG(order_reviews.review_score)
+    base_table: order_reviews
+    aliases:
+    - average rating
+    - mean review score
+    - customer rating
+  delivered_order_count:
+    description: Number of distinct orders whose recorded status is delivered.
+    expression: COUNT(DISTINCT orders.order_id)
+    base_table: orders
+    filters:
+    - orders.order_status = 'delivered'
+    aliases:
+    - delivered orders
+    - completed deliveries
+  average_delivery_days:
+    description: 'Average elapsed time in days between purchase and delivery to the
+      customer for successfully delivered orders with a recorded delivery timestamp.
+
+      '
+    base_table: orders
+    conceptual_sql: 'AVG(EXTRACT(EPOCH FROM (order_delivered_customer_date - order_purchase_timestamp))
+      / 86400.0)
+
+      '
+    filters:
+    - orders.order_status = 'delivered'
+    - orders.order_delivered_customer_date IS NOT NULL
+    unit: days
+    aliases:
+    - average delivery time
+    - delivery duration
+  late_delivery_count:
+    description: 'Number of distinct delivered orders that arrived after the estimated
+      delivery date.
+
+      '
+    expression: COUNT(DISTINCT orders.order_id)
+    base_table: orders
+    filters:
+    - orders.order_status = 'delivered'
+    - orders.order_delivered_customer_date IS NOT NULL
+    - orders.order_delivered_customer_date > orders.order_estimated_delivery_date
+    aliases:
+    - late orders
+    - delayed deliveries
+business_rules:
+  customer_definition:
+    rule: 'When a question refers to distinct or unique customers across orders, use
+      customers.customer_unique_id.
+
+      '
+  revenue_definition:
+    rule: 'Unless a question explicitly refers to payments, TrustSQL interprets revenue
+      or sales as the sum of order_items.price, excluding freight.
+
+      '
+  payment_definition:
+    rule: 'Questions about amount paid or payment volume use order_payments.payment_value.
+
+      '
+  average_order_value_definition:
+    rule: 'Average order value must be calculated at the order grain: aggregate item
+      prices by order_id first and then average the order-level totals.
+
+      '
+  delivered_definition:
+    rule: 'A delivered order is an order where orders.order_status equals ''delivered''.
+
+      '
+  avoid_fanout:
+    rule: 'order_items and order_payments are both one-to-many relative to orders.
+      Directly joining both tables and then summing monetary values can multiply rows
+      and inflate results.
+
+      '
+    guidance: 'Aggregate each one-to-many table to order_id before combining them
+      when measures from both tables are required.
+
+      '
+  time_dimension:
+    rule: Unless the question explicitly requests another lifecycle timestamp, order
+      dates, months, and years refer to orders.order_purchase_timestamp.
+
+
+QUESTION:
+Which customer state has the most orders?
+
+SQL:

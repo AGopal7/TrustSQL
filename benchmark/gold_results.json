@@ -1,0 +1,602 @@
+[
+  {
+    "question_id": "Q001",
+    "question": "How many orders are in the dataset?",
+    "category": "basic",
+    "difficulty": "easy",
+    "semantic_target": "order_count",
+    "reference_sql": "SELECT COUNT(DISTINCT order_id) AS order_count\nFROM orders;",
+    "gold_result": "order_count\n99441",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q002",
+    "question": "How many products are in the product catalog?",
+    "category": "basic",
+    "difficulty": "easy",
+    "semantic_target": "product_count",
+    "reference_sql": "SELECT COUNT(DISTINCT product_id) AS product_count\nFROM products;",
+    "gold_result": "product_count\n32951",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q003",
+    "question": "How many sellers are in the dataset?",
+    "category": "basic",
+    "difficulty": "easy",
+    "semantic_target": "seller_count",
+    "reference_sql": "SELECT COUNT(DISTINCT seller_id) AS seller_count\nFROM sellers;",
+    "gold_result": "seller_count\n3095",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q004",
+    "question": "How many order items are recorded?",
+    "category": "basic",
+    "difficulty": "easy",
+    "semantic_target": "order_item_count",
+    "reference_sql": "SELECT COUNT(*) AS order_item_count\nFROM order_items;",
+    "gold_result": "order_item_count\n112650",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q005",
+    "question": "How many payment records are recorded?",
+    "category": "basic",
+    "difficulty": "easy",
+    "semantic_target": "payment_record_count",
+    "reference_sql": "SELECT COUNT(*) AS payment_record_count\nFROM order_payments;",
+    "gold_result": "payment_record_count\n103886",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q006",
+    "question": "How many reviews are recorded?",
+    "category": "basic",
+    "difficulty": "easy",
+    "semantic_target": "review_count",
+    "reference_sql": "SELECT COUNT(*) AS review_count\nFROM order_reviews;",
+    "gold_result": "review_count\n99224",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q007",
+    "question": "How many orders have a delivered status?",
+    "category": "basic",
+    "difficulty": "easy",
+    "semantic_target": "delivered_order_count",
+    "reference_sql": "SELECT COUNT(DISTINCT order_id) AS delivered_order_count\nFROM orders\nWHERE order_status = 'delivered';",
+    "gold_result": "delivered_order_count\n96478",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q008",
+    "question": "How many orders have a canceled status?",
+    "category": "basic",
+    "difficulty": "easy",
+    "semantic_target": "order_status",
+    "reference_sql": "SELECT COUNT(DISTINCT order_id) AS canceled_order_count\nFROM orders\nWHERE order_status = 'canceled';",
+    "gold_result": "canceled_order_count\n625",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q009",
+    "question": "How many distinct payment types are used?",
+    "category": "basic",
+    "difficulty": "easy",
+    "semantic_target": "payment_type",
+    "reference_sql": "SELECT COUNT(DISTINCT payment_type) AS payment_type_count\nFROM order_payments;",
+    "gold_result": "payment_type_count\n5",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q010",
+    "question": "How many distinct product categories are represented in the products table?",
+    "category": "basic",
+    "difficulty": "easy",
+    "semantic_target": "product_category",
+    "reference_sql": "SELECT COUNT(DISTINCT product_category_name) AS product_category_count\nFROM products\nWHERE product_category_name IS NOT NULL;",
+    "gold_result": "product_category_count\n73",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q011",
+    "question": "What is the total merchandise revenue excluding freight?",
+    "category": "aggregation",
+    "difficulty": "medium",
+    "semantic_target": "gross_revenue",
+    "reference_sql": "SELECT SUM(price) AS gross_revenue\nFROM order_items;",
+    "gold_result": "gross_revenue\n13591643.70001419",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q012",
+    "question": "What is the total freight value across all order items?",
+    "category": "aggregation",
+    "difficulty": "medium",
+    "semantic_target": "freight_revenue",
+    "reference_sql": "SELECT SUM(freight_value) AS freight_revenue\nFROM order_items;",
+    "gold_result": "freight_revenue\n2251909.54000023",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q013",
+    "question": "What is the total merchandise value including freight?",
+    "category": "aggregation",
+    "difficulty": "medium",
+    "semantic_target": "total_order_item_value",
+    "reference_sql": "SELECT SUM(price + freight_value) AS total_order_item_value\nFROM order_items;",
+    "gold_result": "total_order_item_value\n15843553.239998734",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q014",
+    "question": "What is the total amount recorded in customer payments?",
+    "category": "aggregation",
+    "difficulty": "medium",
+    "semantic_target": "total_payments",
+    "reference_sql": "SELECT SUM(payment_value) AS total_payments\nFROM order_payments;",
+    "gold_result": "total_payments\n16008872.119998764",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q015",
+    "question": "What is the average review score?",
+    "category": "aggregation",
+    "difficulty": "easy",
+    "semantic_target": "average_review_score",
+    "reference_sql": "SELECT AVG(review_score) AS average_review_score\nFROM order_reviews;",
+    "gold_result": "average_review_score\n4.0864206240425703",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q016",
+    "question": "What is the average product price across order items?",
+    "category": "aggregation",
+    "difficulty": "easy",
+    "semantic_target": "average_item_price",
+    "reference_sql": "SELECT AVG(price) AS average_product_price\nFROM order_items;",
+    "gold_result": "average_product_price\n120.65373901477311",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q017",
+    "question": "What is the average freight value per order item?",
+    "category": "aggregation",
+    "difficulty": "easy",
+    "semantic_target": "average_freight",
+    "reference_sql": "SELECT AVG(freight_value) AS average_freight_value\nFROM order_items;",
+    "gold_result": "average_freight_value\n19.99031992898562",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q018",
+    "question": "What is the highest payment value recorded?",
+    "category": "aggregation",
+    "difficulty": "easy",
+    "semantic_target": "payment_value",
+    "reference_sql": "SELECT MAX(payment_value) AS highest_payment_value\nFROM order_payments;",
+    "gold_result": "highest_payment_value\n13664.08",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q019",
+    "question": "What is the highest product price recorded in an order item?",
+    "category": "aggregation",
+    "difficulty": "easy",
+    "semantic_target": "item_price",
+    "reference_sql": "SELECT MAX(price) AS highest_product_price\nFROM order_items;",
+    "gold_result": "highest_product_price\n6735",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q020",
+    "question": "What is the average number of payment installments?",
+    "category": "aggregation",
+    "difficulty": "easy",
+    "semantic_target": "payment_installments",
+    "reference_sql": "SELECT AVG(payment_installments) AS average_payment_installments\nFROM order_payments;",
+    "gold_result": "average_payment_installments\n2.8533488631769440",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q021",
+    "question": "Which customer state has the most orders?",
+    "category": "joins",
+    "difficulty": "medium",
+    "semantic_target": "customer_state",
+    "reference_sql": "SELECT\n    c.customer_state,\n    COUNT(DISTINCT o.order_id) AS order_count\nFROM orders o\nJOIN customers c\n    ON o.customer_id = c.customer_id\nGROUP BY c.customer_state\nORDER BY order_count DESC, c.customer_state\nLIMIT 1;",
+    "gold_result": "customer_state\torder_count\nSP\t41746",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q022",
+    "question": "Which seller state has the most order items sold?",
+    "category": "joins",
+    "difficulty": "medium",
+    "semantic_target": "seller_state",
+    "reference_sql": "SELECT\n    s.seller_state,\n    COUNT(*) AS order_items_sold\nFROM order_items oi\nJOIN sellers s\n    ON oi.seller_id = s.seller_id\nGROUP BY s.seller_state\nORDER BY order_items_sold DESC, s.seller_state\nLIMIT 1;",
+    "gold_result": "seller_state\torder_items_sold\nSP\t80342",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q023",
+    "question": "Which English product category has the highest merchandise revenue?",
+    "category": "joins",
+    "difficulty": "hard",
+    "semantic_target": "gross_revenue",
+    "reference_sql": "SELECT\n    pct.product_category_name_english,\n    SUM(oi.price) AS gross_revenue\nFROM order_items oi\nJOIN products p\n    ON oi.product_id = p.product_id\nJOIN product_category_translation pct\n    ON p.product_category_name = pct.product_category_name\nGROUP BY pct.product_category_name_english\nORDER BY gross_revenue DESC, pct.product_category_name_english\nLIMIT 1;",
+    "gold_result": "product_category_name_english\tgross_revenue\nhealth_beauty\t1258681.3399999682",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q024",
+    "question": "Which English product category has the largest number of order items sold?",
+    "category": "joins",
+    "difficulty": "hard",
+    "semantic_target": "product_category",
+    "reference_sql": "SELECT\n    pct.product_category_name_english,\n    COUNT(*) AS order_items_sold\nFROM order_items oi\nJOIN products p\n    ON oi.product_id = p.product_id\nJOIN product_category_translation pct\n    ON p.product_category_name = pct.product_category_name\nGROUP BY pct.product_category_name_english\nORDER BY order_items_sold DESC, pct.product_category_name_english\nLIMIT 1;",
+    "gold_result": "product_category_name_english\torder_items_sold\nbed_bath_table\t11115",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q025",
+    "question": "Which seller has the highest merchandise revenue?",
+    "category": "joins",
+    "difficulty": "medium",
+    "semantic_target": "gross_revenue",
+    "reference_sql": "SELECT\n    seller_id,\n    SUM(price) AS gross_revenue\nFROM order_items\nGROUP BY seller_id\nORDER BY gross_revenue DESC, seller_id\nLIMIT 1;",
+    "gold_result": "seller_id\tgross_revenue\n4869f7a5dfa277a7dca6462dcf3b52b2\t229472.6299999981",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q026",
+    "question": "How many orders contain more than one order item?",
+    "category": "joins",
+    "difficulty": "medium",
+    "semantic_target": "order_grain",
+    "reference_sql": "SELECT COUNT(*) AS multi_item_order_count\nFROM (\n    SELECT order_id\n    FROM order_items\n    GROUP BY order_id\n    HAVING COUNT(*) > 1\n) AS multi_item_orders;",
+    "gold_result": "multi_item_order_count\n9803",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q027",
+    "question": "What is the average review score for delivered orders?",
+    "category": "joins",
+    "difficulty": "medium",
+    "semantic_target": "average_review_score",
+    "reference_sql": "SELECT AVG(r.review_score) AS average_review_score\nFROM order_reviews r\nJOIN orders o\n    ON r.order_id = o.order_id\nWHERE o.order_status = 'delivered';",
+    "gold_result": "average_review_score\n4.1557165243200050",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q028",
+    "question": "Which customer state generated the highest merchandise revenue?",
+    "category": "joins",
+    "difficulty": "hard",
+    "semantic_target": "gross_revenue",
+    "reference_sql": "SELECT\n    c.customer_state,\n    SUM(oi.price) AS gross_revenue\nFROM order_items oi\nJOIN orders o\n    ON oi.order_id = o.order_id\nJOIN customers c\n    ON o.customer_id = c.customer_id\nGROUP BY c.customer_state\nORDER BY gross_revenue DESC, c.customer_state\nLIMIT 1;",
+    "gold_result": "customer_state\tgross_revenue\nSP\t5202955.049999465",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q029",
+    "question": "Which payment type accounts for the highest total payment value?",
+    "category": "joins",
+    "difficulty": "medium",
+    "semantic_target": "total_payments",
+    "reference_sql": "SELECT\n    payment_type,\n    SUM(payment_value) AS total_payment_value\nFROM order_payments\nGROUP BY payment_type\nORDER BY total_payment_value DESC, payment_type\nLIMIT 1;",
+    "gold_result": "payment_type\ttotal_payment_value\ncredit_card\t12542084.189999327",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q030",
+    "question": "Which English product category has the highest average review score?",
+    "category": "joins",
+    "difficulty": "hard",
+    "semantic_target": "product_category",
+    "reference_sql": "SELECT\n    pct.product_category_name_english,\n    AVG(r.review_score) AS average_review_score\nFROM order_reviews r\nJOIN order_items oi\n    ON r.order_id = oi.order_id\nJOIN products p\n    ON oi.product_id = p.product_id\nJOIN product_category_translation pct\n    ON p.product_category_name = pct.product_category_name\nGROUP BY pct.product_category_name_english\nORDER BY average_review_score DESC,\n         pct.product_category_name_english\nLIMIT 1;",
+    "gold_result": "product_category_name_english\taverage_review_score\ncds_dvds_musicals\t4.6428571428571429",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q031",
+    "question": "How many orders were purchased in 2017?",
+    "category": "time",
+    "difficulty": "medium",
+    "semantic_target": "order_count",
+    "reference_sql": "SELECT COUNT(DISTINCT order_id) AS order_count_2017\nFROM orders\nWHERE order_purchase_timestamp >= '2017-01-01'\n  AND order_purchase_timestamp < '2018-01-01';",
+    "gold_result": "order_count_2017\n45101",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q032",
+    "question": "How many orders were purchased in 2018?",
+    "category": "time",
+    "difficulty": "medium",
+    "semantic_target": "order_count",
+    "reference_sql": "SELECT COUNT(DISTINCT order_id) AS order_count_2018\nFROM orders\nWHERE order_purchase_timestamp >= '2018-01-01'\n  AND order_purchase_timestamp < '2019-01-01';",
+    "gold_result": "order_count_2018\n54011",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q033",
+    "question": "What was the merchandise revenue in 2017?",
+    "category": "time",
+    "difficulty": "medium",
+    "semantic_target": "gross_revenue",
+    "reference_sql": "SELECT SUM(oi.price) AS gross_revenue_2017\nFROM order_items oi\nJOIN orders o\n    ON oi.order_id = o.order_id\nWHERE o.order_purchase_timestamp >= '2017-01-01'\n  AND o.order_purchase_timestamp < '2018-01-01';",
+    "gold_result": "gross_revenue_2017\n6155806.979999618",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q034",
+    "question": "What was the merchandise revenue in 2018?",
+    "category": "time",
+    "difficulty": "medium",
+    "semantic_target": "gross_revenue",
+    "reference_sql": "SELECT SUM(oi.price) AS gross_revenue_2018\nFROM order_items oi\nJOIN orders o\n    ON oi.order_id = o.order_id\nWHERE o.order_purchase_timestamp >= '2018-01-01'\n  AND o.order_purchase_timestamp < '2019-01-01';",
+    "gold_result": "gross_revenue_2018\n7386050.799999721",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q035",
+    "question": "Which month had the largest number of orders?",
+    "category": "time",
+    "difficulty": "medium",
+    "semantic_target": "order_count",
+    "reference_sql": "SELECT\n    DATE_TRUNC('month', order_purchase_timestamp) AS purchase_month,\n    COUNT(DISTINCT order_id) AS order_count\nFROM orders\nGROUP BY DATE_TRUNC('month', order_purchase_timestamp)\nORDER BY order_count DESC, purchase_month\nLIMIT 1;",
+    "gold_result": "purchase_month\torder_count\n2017-11-01 00:00:00\t7544",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q036",
+    "question": "Which month had the highest merchandise revenue?",
+    "category": "time",
+    "difficulty": "hard",
+    "semantic_target": "gross_revenue",
+    "reference_sql": "SELECT\n    DATE_TRUNC('month', o.order_purchase_timestamp) AS purchase_month,\n    SUM(oi.price) AS gross_revenue\nFROM orders o\nJOIN order_items oi\n    ON o.order_id = oi.order_id\nGROUP BY DATE_TRUNC('month', o.order_purchase_timestamp)\nORDER BY gross_revenue DESC, purchase_month\nLIMIT 1;",
+    "gold_result": "purchase_month\tgross_revenue\n2017-11-01 00:00:00\t1010271.3700000369",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q037",
+    "question": "What was the average number of orders per month in 2017?",
+    "category": "time",
+    "difficulty": "hard",
+    "semantic_target": "order_count",
+    "reference_sql": "WITH monthly_orders AS (\n    SELECT\n        DATE_TRUNC('month', order_purchase_timestamp) AS purchase_month,\n        COUNT(DISTINCT order_id) AS order_count\n    FROM orders\n    WHERE order_purchase_timestamp >= '2017-01-01'\n      AND order_purchase_timestamp < '2018-01-01'\n    GROUP BY DATE_TRUNC('month', order_purchase_timestamp)\n)\nSELECT AVG(order_count) AS average_monthly_orders_2017\nFROM monthly_orders;",
+    "gold_result": "average_monthly_orders_2017\n3758.4166666666666667",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q038",
+    "question": "Which purchase month had the highest average review score?",
+    "category": "time",
+    "difficulty": "hard",
+    "semantic_target": "average_review_score",
+    "reference_sql": "SELECT\n    DATE_TRUNC('month', o.order_purchase_timestamp) AS purchase_month,\n    AVG(r.review_score) AS average_review_score\nFROM orders o\nJOIN order_reviews r\n    ON o.order_id = r.order_id\nGROUP BY DATE_TRUNC('month', o.order_purchase_timestamp)\nORDER BY average_review_score DESC, purchase_month\nLIMIT 1;",
+    "gold_result": "purchase_month\taverage_review_score\n2016-12-01 00:00:00\t5.0000000000000000",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q039",
+    "question": "How many unique customers placed orders?",
+    "category": "business_metric",
+    "difficulty": "medium",
+    "semantic_target": "unique_customer_count",
+    "reference_sql": "SELECT COUNT(DISTINCT c.customer_unique_id) AS unique_customer_count\nFROM orders o\nJOIN customers c\n    ON o.customer_id = c.customer_id;",
+    "gold_result": "unique_customer_count\n96096",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q040",
+    "question": "How many unique customers placed more than one order?",
+    "category": "business_metric",
+    "difficulty": "hard",
+    "semantic_target": "customer_identity",
+    "reference_sql": "SELECT COUNT(*) AS repeat_customer_count\nFROM (\n    SELECT c.customer_unique_id\n    FROM orders o\n    JOIN customers c\n        ON o.customer_id = c.customer_id\n    GROUP BY c.customer_unique_id\n    HAVING COUNT(DISTINCT o.order_id) > 1\n) AS repeat_customers;",
+    "gold_result": "repeat_customer_count\n2997",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q041",
+    "question": "What is the average order value excluding freight?",
+    "category": "business_metric",
+    "difficulty": "hard",
+    "semantic_target": "average_order_value",
+    "reference_sql": "WITH order_values AS (\n    SELECT\n        order_id,\n        SUM(price) AS merchandise_value\n    FROM order_items\n    GROUP BY order_id\n)\nSELECT AVG(merchandise_value) AS average_order_value\nFROM order_values;",
+    "gold_result": "average_order_value\n137.7540763790177",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q042",
+    "question": "What was the average order value in 2017?",
+    "category": "business_metric",
+    "difficulty": "hard",
+    "semantic_target": "average_order_value",
+    "reference_sql": "WITH order_values AS (\n    SELECT\n        oi.order_id,\n        SUM(oi.price) AS merchandise_value\n    FROM order_items oi\n    JOIN orders o\n        ON oi.order_id = o.order_id\n    WHERE o.order_purchase_timestamp >= '2017-01-01'\n      AND o.order_purchase_timestamp < '2018-01-01'\n    GROUP BY oi.order_id\n)\nSELECT AVG(merchandise_value) AS average_order_value_2017\nFROM order_values;",
+    "gold_result": "average_order_value_2017\n138.08759685058914",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q043",
+    "question": "What was the average order value in 2018?",
+    "category": "business_metric",
+    "difficulty": "hard",
+    "semantic_target": "average_order_value",
+    "reference_sql": "WITH order_values AS (\n    SELECT\n        oi.order_id,\n        SUM(oi.price) AS merchandise_value\n    FROM order_items oi\n    JOIN orders o\n        ON oi.order_id = o.order_id\n    WHERE o.order_purchase_timestamp >= '2018-01-01'\n      AND o.order_purchase_timestamp < '2019-01-01'\n    GROUP BY oi.order_id\n)\nSELECT AVG(merchandise_value) AS average_order_value_2018\nFROM order_values;",
+    "gold_result": "average_order_value_2018\n137.35101441196346",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q044",
+    "question": "What is the average delivery time in days for delivered orders?",
+    "category": "business_metric",
+    "difficulty": "hard",
+    "semantic_target": "average_delivery_days",
+    "reference_sql": "SELECT AVG(\n    EXTRACT(\n        EPOCH FROM (\n            order_delivered_customer_date\n            - order_purchase_timestamp\n        )\n    ) / 86400.0\n) AS average_delivery_days\nFROM orders\nWHERE order_status = 'delivered'\n  AND order_delivered_customer_date IS NOT NULL;",
+    "gold_result": "average_delivery_days\n12.55821709805197547514",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q045",
+    "question": "How many delivered orders arrived after their estimated delivery date?",
+    "category": "business_metric",
+    "difficulty": "medium",
+    "semantic_target": "late_delivery_count",
+    "reference_sql": "SELECT COUNT(DISTINCT order_id) AS late_delivery_count\nFROM orders\nWHERE order_status = 'delivered'\n  AND order_delivered_customer_date IS NOT NULL\n  AND order_delivered_customer_date\n      > order_estimated_delivery_date;",
+    "gold_result": "late_delivery_count\n7826",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q046",
+    "question": "What percentage of delivered orders arrived late?",
+    "category": "business_metric",
+    "difficulty": "hard",
+    "semantic_target": "late_delivery_rate",
+    "reference_sql": "SELECT\n    100.0 *\n    COUNT(*) FILTER (\n        WHERE order_delivered_customer_date\n              > order_estimated_delivery_date\n    )\n    / COUNT(*) AS late_delivery_percentage\nFROM orders\nWHERE order_status = 'delivered'\n  AND order_delivered_customer_date IS NOT NULL;",
+    "gold_result": "late_delivery_percentage\n8.1123665388203587",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q047",
+    "question": "Which customer state has the highest average order value?",
+    "category": "business_metric",
+    "difficulty": "hard",
+    "semantic_target": "average_order_value",
+    "reference_sql": "WITH order_values AS (\n    SELECT\n        o.order_id,\n        c.customer_state,\n        SUM(oi.price) AS merchandise_value\n    FROM orders o\n    JOIN customers c\n        ON o.customer_id = c.customer_id\n    JOIN order_items oi\n        ON o.order_id = oi.order_id\n    GROUP BY\n        o.order_id,\n        c.customer_state\n)\nSELECT\n    customer_state,\n    AVG(merchandise_value) AS average_order_value\nFROM order_values\nGROUP BY customer_state\nORDER BY average_order_value DESC, customer_state\nLIMIT 1;",
+    "gold_result": "customer_state\taverage_order_value\nPB\t216.66932330827038",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q048",
+    "question": "Which English product category has the highest average order value?",
+    "category": "business_metric",
+    "difficulty": "hard",
+    "semantic_target": "average_order_value",
+    "reference_sql": "WITH category_order_values AS (\n    SELECT\n        oi.order_id,\n        pct.product_category_name_english,\n        SUM(oi.price) AS merchandise_value\n    FROM order_items oi\n    JOIN products p\n        ON oi.product_id = p.product_id\n    JOIN product_category_translation pct\n        ON p.product_category_name =\n           pct.product_category_name\n    GROUP BY\n        oi.order_id,\n        pct.product_category_name_english\n)\nSELECT\n    product_category_name_english,\n    AVG(merchandise_value) AS average_order_value\nFROM category_order_values\nGROUP BY product_category_name_english\nORDER BY average_order_value DESC,\n         product_category_name_english\nLIMIT 1;",
+    "gold_result": "product_category_name_english\taverage_order_value\ncomputers\t1231.840497237568",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q049",
+    "question": "What is the average merchandise value of delivered orders?",
+    "category": "business_metric",
+    "difficulty": "hard",
+    "semantic_target": "average_order_value",
+    "reference_sql": "WITH delivered_order_values AS (\n    SELECT\n        oi.order_id,\n        SUM(oi.price) AS merchandise_value\n    FROM order_items oi\n    JOIN orders o\n        ON oi.order_id = o.order_id\n    WHERE o.order_status = 'delivered'\n    GROUP BY oi.order_id\n)\nSELECT AVG(merchandise_value)\n       AS average_delivered_order_value\nFROM delivered_order_values;",
+    "gold_result": "average_delivered_order_value\n137.04158575024016",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q050",
+    "question": "What is the average delivery time for orders purchased in 2018?",
+    "category": "business_metric",
+    "difficulty": "hard",
+    "semantic_target": "average_delivery_days",
+    "reference_sql": "SELECT AVG(\n    EXTRACT(\n        EPOCH FROM (\n            order_delivered_customer_date\n            - order_purchase_timestamp\n        )\n    ) / 86400.0\n) AS average_delivery_days_2018\nFROM orders\nWHERE order_purchase_timestamp >= '2018-01-01'\n  AND order_purchase_timestamp < '2019-01-01'\n  AND order_status = 'delivered'\n  AND order_delivered_customer_date IS NOT NULL;",
+    "gold_result": "average_delivery_days_2018\n12.13769307652954885648",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q051",
+    "question": "What are total sales in the dataset?",
+    "category": "semantic",
+    "difficulty": "hard",
+    "semantic_target": "gross_revenue",
+    "reference_sql": "SELECT SUM(price) AS total_sales\nFROM order_items;",
+    "gold_result": "total_sales\n13591643.70001419",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q052",
+    "question": "How many customers made purchases?",
+    "category": "semantic",
+    "difficulty": "hard",
+    "semantic_target": "unique_customer_count",
+    "reference_sql": "SELECT COUNT(DISTINCT c.customer_unique_id) AS customer_count\nFROM orders o\nJOIN customers c\nON o.customer_id = c.customer_id;",
+    "gold_result": "customer_count\n96096",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q053",
+    "question": "What is the average purchase value?",
+    "category": "semantic",
+    "difficulty": "hard",
+    "semantic_target": "average_order_value",
+    "reference_sql": "WITH order_values AS (\nSELECT\norder_id,\nSUM(price) AS merchandise_value\nFROM order_items\nGROUP BY order_id\n)\nSELECT AVG(merchandise_value) AS average_purchase_value\nFROM order_values;",
+    "gold_result": "average_purchase_value\n137.7540763790177",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q054",
+    "question": "How much did customers pay in total?",
+    "category": "semantic",
+    "difficulty": "hard",
+    "semantic_target": "total_payments",
+    "reference_sql": "SELECT SUM(payment_value) AS total_customer_payments\nFROM order_payments;",
+    "gold_result": "total_customer_payments\n16008872.119998764",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q055",
+    "question": "What is the average customer rating?",
+    "category": "semantic",
+    "difficulty": "medium",
+    "semantic_target": "average_review_score",
+    "reference_sql": "SELECT AVG(review_score) AS average_customer_rating\nFROM order_reviews;",
+    "gold_result": "average_customer_rating\n4.0864206240425703",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q056",
+    "question": "How many completed deliveries are there?",
+    "category": "semantic",
+    "difficulty": "medium",
+    "semantic_target": "delivered_order_count",
+    "reference_sql": "SELECT COUNT(DISTINCT order_id) AS completed_delivery_count\nFROM orders\nWHERE order_status = 'delivered';",
+    "gold_result": "completed_delivery_count\n96478",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q057",
+    "question": "What is the average shipping charge per order?",
+    "category": "semantic",
+    "difficulty": "hard",
+    "semantic_target": "freight_revenue",
+    "reference_sql": "WITH order_freight AS (\n    SELECT\n        order_id,\n        SUM(freight_value) AS shipping_charge\n    FROM order_items\n    GROUP BY order_id\n)\nSELECT AVG(shipping_charge) AS average_shipping_charge_per_order\nFROM order_freight;",
+    "gold_result": "average_shipping_charge_per_order\n22.823561713256495",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q058",
+    "question": "Which state has the highest sales?",
+    "category": "semantic",
+    "difficulty": "hard",
+    "semantic_target": "gross_revenue",
+    "reference_sql": "SELECT\n    c.customer_state,\n    SUM(oi.price) AS total_sales\nFROM order_items oi\nJOIN orders o\n    ON oi.order_id = o.order_id\nJOIN customers c\n    ON o.customer_id = c.customer_id\nGROUP BY c.customer_state\nORDER BY total_sales DESC, c.customer_state\nLIMIT 1;",
+    "gold_result": "customer_state\ttotal_sales\nSP\t5202955.0499994755",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q059",
+    "question": "For each year what were total sales and total customer payments?",
+    "category": "semantic",
+    "difficulty": "hard",
+    "semantic_target": "avoid_fanout",
+    "reference_sql": "WITH item_totals AS (\n    SELECT\n        order_id,\n        SUM(price) AS merchandise_value\n    FROM order_items\n    GROUP BY order_id\n),\npayment_totals AS (\n    SELECT\n        order_id,\n        SUM(payment_value) AS payment_value\n    FROM order_payments\n    GROUP BY order_id\n)\nSELECT\n    EXTRACT(YEAR FROM o.order_purchase_timestamp)::INTEGER\n        AS purchase_year,\n    SUM(COALESCE(i.merchandise_value, 0))\n        AS total_sales,\n    SUM(COALESCE(p.payment_value, 0))\n        AS total_customer_payments\nFROM orders o\nLEFT JOIN item_totals i\n    ON o.order_id = i.order_id\nLEFT JOIN payment_totals p\n    ON o.order_id = p.order_id\nGROUP BY\n    EXTRACT(YEAR FROM o.order_purchase_timestamp)\nORDER BY purchase_year;",
+    "gold_result": "purchase_year\ttotal_sales\ttotal_customer_payments\n2016\t49785.92000000008\t59362.34000000002\n2017\t6155806.9800023055\t7249746.729999694\n2018\t7386050.800003318\t8699763.049999794",
+    "execution_status": "success"
+  },
+  {
+    "question_id": "Q060",
+    "question": "What were total merchandise revenue and total payment value for delivered orders?",
+    "category": "semantic",
+    "difficulty": "hard",
+    "semantic_target": "avoid_fanout",
+    "reference_sql": "WITH delivered_orders AS (\n    SELECT order_id\n    FROM orders\n    WHERE order_status = 'delivered'\n),\nitem_totals AS (\n    SELECT\n        oi.order_id,\n        SUM(oi.price) AS merchandise_value\n    FROM order_items oi\n    JOIN delivered_orders d\n        ON oi.order_id = d.order_id\n    GROUP BY oi.order_id\n),\npayment_totals AS (\n    SELECT\n        op.order_id,\n        SUM(op.payment_value) AS payment_value\n    FROM order_payments op\n    JOIN delivered_orders d\n        ON op.order_id = d.order_id\n    GROUP BY op.order_id\n)\nSELECT\n    SUM(COALESCE(i.merchandise_value, 0))\n        AS delivered_merchandise_revenue,\n    SUM(COALESCE(p.payment_value, 0))\n        AS delivered_payment_value\nFROM delivered_orders d\nLEFT JOIN item_totals i\n    ON d.order_id = i.order_id\nLEFT JOIN payment_totals p\n    ON d.order_id = p.order_id;",
+    "gold_result": "delivered_merchandise_revenue\tdelivered_payment_value\n13221498.110011665\t15422461.769999059",
+    "execution_status": "success"
+  }
+]

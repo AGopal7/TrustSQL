@@ -1,0 +1,190 @@
+version: "1.0"
+
+metrics:
+
+  gross_revenue:
+    description: >
+      Total merchandise value of purchased order items, excluding freight.
+    expression: "SUM(order_items.price)"
+    base_table: "order_items"
+    unit: "BRL"
+    aliases:
+      - revenue
+      - sales
+      - merchandise revenue
+      - product sales
+    guidance: >
+      Use order_items.price when revenue refers to merchandise sales.
+      Do not use payment_value unless the question explicitly asks about
+      customer payments.
+
+  freight_revenue:
+    description: >
+      Total freight charges recorded for order items.
+    expression: "SUM(order_items.freight_value)"
+    base_table: "order_items"
+    unit: "BRL"
+    aliases:
+      - freight
+      - shipping charges
+      - shipping revenue
+
+  total_order_item_value:
+    description: >
+      Total item-level monetary value including product price and freight.
+    expression: "SUM(order_items.price + order_items.freight_value)"
+    base_table: "order_items"
+    unit: "BRL"
+    aliases:
+      - total item value
+      - merchandise plus freight
+
+  total_payments:
+    description: >
+      Total amount recorded in customer payment transactions.
+    expression: "SUM(order_payments.payment_value)"
+    base_table: "order_payments"
+    unit: "BRL"
+    aliases:
+      - payment volume
+      - amount paid
+      - customer payments
+    warning: >
+      payment_value is a payment-level measure and is not interchangeable
+      with order_items.price.
+
+  order_count:
+    description: "Number of distinct orders."
+    expression: "COUNT(DISTINCT orders.order_id)"
+    base_table: "orders"
+    aliases:
+      - number of orders
+      - total orders
+      - purchases
+
+  unique_customer_count:
+    description: >
+      Number of distinct underlying customers across orders.
+    expression: "COUNT(DISTINCT customers.customer_unique_id)"
+    base_table: "customers"
+    required_join:
+      from: "orders.customer_id"
+      to: "customers.customer_id"
+    aliases:
+      - unique customers
+      - number of customers
+      - distinct customers
+    warning: >
+      Use customer_unique_id rather than customer_id when counting people
+      across multiple orders.
+
+  average_order_value:
+    description: >
+      Average merchandise value per order, excluding freight.
+    definition: >
+      Sum item prices at the order level first, then average those
+      order-level totals.
+    conceptual_sql: >
+      AVG(order_merchandise_value), where order_merchandise_value is
+      SUM(order_items.price) GROUP BY order_items.order_id.
+    unit: "BRL"
+    aliases:
+      - AOV
+      - average order value
+      - average purchase value
+    warning: >
+      Do not compute AVG(order_items.price), because that returns average
+      item price rather than average order value.
+
+  average_review_score:
+    description: "Average customer review score."
+    expression: "AVG(order_reviews.review_score)"
+    base_table: "order_reviews"
+    aliases:
+      - average rating
+      - mean review score
+      - customer rating
+
+  delivered_order_count:
+    description: "Number of distinct orders whose recorded status is delivered."
+    expression: "COUNT(DISTINCT orders.order_id)"
+    base_table: "orders"
+    filters:
+      - "orders.order_status = 'delivered'"
+    aliases:
+      - delivered orders
+      - completed deliveries
+
+  average_delivery_days:
+    description: >
+      Average elapsed time in days between purchase and delivery to the
+      customer for successfully delivered orders with a recorded delivery
+      timestamp.
+    base_table: "orders"
+    conceptual_sql: >
+      AVG(EXTRACT(EPOCH FROM
+      (order_delivered_customer_date - order_purchase_timestamp))
+      / 86400.0)
+    filters:
+      - "orders.order_status = 'delivered'"
+      - "orders.order_delivered_customer_date IS NOT NULL"
+    unit: "days"
+    aliases:
+      - average delivery time
+      - delivery duration
+
+  late_delivery_count:
+    description: >
+      Number of distinct delivered orders that arrived after the estimated
+      delivery date.
+    expression: "COUNT(DISTINCT orders.order_id)"
+    base_table: "orders"
+    filters:
+      - "orders.order_status = 'delivered'"
+      - "orders.order_delivered_customer_date IS NOT NULL"
+      - "orders.order_delivered_customer_date > orders.order_estimated_delivery_date"
+    aliases:
+      - late orders
+      - delayed deliveries
+
+business_rules:
+
+  customer_definition:
+    rule: >
+      When a question refers to distinct or unique customers across orders,
+      use customers.customer_unique_id.
+
+  revenue_definition:
+    rule: >
+      Unless a question explicitly refers to payments, TrustSQL interprets
+      revenue or sales as the sum of order_items.price, excluding freight.
+
+  payment_definition:
+    rule: >
+      Questions about amount paid or payment volume use
+      order_payments.payment_value.
+
+  average_order_value_definition:
+    rule: >
+      Average order value must be calculated at the order grain:
+      aggregate item prices by order_id first and then average the
+      order-level totals.
+
+  delivered_definition:
+    rule: >
+      A delivered order is an order where orders.order_status equals
+      'delivered'.
+
+  avoid_fanout:
+    rule: >
+      order_items and order_payments are both one-to-many relative to orders.
+      Directly joining both tables and then summing monetary values can
+      multiply rows and inflate results.
+    guidance: >
+      Aggregate each one-to-many table to order_id before combining them
+      when measures from both tables are required.
+
+  time_dimension:
+    rule: >
+      Unless the question explicitly requests another lifecycle timestamp,
+      order dates, months, and years refer to orders.order_purchase_timestamp.

@@ -1,0 +1,20 @@
+PRECISION CORRECTION: Q033 trustsql
+PRECISION CORRECTION: Q034 trustsql
+PRECISION CORRECTION: Q046 trustsql
+
+FINAL VALIDATION RESULTS
+baseline: 28/60 (46.67%)
+trustsql: 41/60 (68.33%)
+
+CATEGORY RESULTS
+aggregation: Baseline 8/10, TrustSQL 9/10
+basic: Baseline 10/10, TrustSQL 8/10
+business_metric: Baseline 2/12, TrustSQL 8/12
+joins: Baseline 2/10, TrustSQL 6/10
+semantic: Baseline 4/10, TrustSQL 5/10
+time: Baseline 2/8, TrustSQL 5/8
+
+DIFFICULTY RESULTS
+easy: Baseline 15/16, TrustSQL 13/16
+hard: Baseline 3/25, TrustSQL 12/25
+medium: Baseline 10/19, TrustSQL 16/19

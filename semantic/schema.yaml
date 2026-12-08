@@ -1,0 +1,268 @@
+version: "1.0"
+
+dataset:
+  name: "Olist Brazilian E-Commerce"
+  description: >
+    Brazilian e-commerce dataset containing customers, orders, products,
+    sellers, payments, reviews, order items, category translations,
+    and geolocation information.
+
+tables:
+
+  customers:
+    description: >
+      Customer information associated with orders.
+    grain: "One row per customer_id."
+    primary_key:
+      - customer_id
+    columns:
+      customer_id:
+        description: "Order-level customer identifier used to join customers to orders."
+      customer_unique_id:
+        description: >
+          Identifier representing the underlying customer across potentially
+          multiple orders.
+      customer_zip_code_prefix:
+        description: "First digits of the customer's ZIP code."
+      customer_city:
+        description: "Customer city."
+      customer_state:
+        description: "Customer state abbreviation."
+
+  sellers:
+    description: "Sellers that provide products for Olist orders."
+    grain: "One row per seller."
+    primary_key:
+      - seller_id
+    columns:
+      seller_id:
+        description: "Unique seller identifier."
+      seller_zip_code_prefix:
+        description: "First digits of the seller's ZIP code."
+      seller_city:
+        description: "Seller city."
+      seller_state:
+        description: "Seller state abbreviation."
+
+  product_category_translation:
+    description: >
+      Mapping between Portuguese product category names and English
+      category names.
+    grain: "One row per Portuguese product category."
+    primary_key:
+      - product_category_name
+    columns:
+      product_category_name:
+        description: "Product category name in Portuguese."
+      product_category_name_english:
+        description: "English translation of the product category."
+
+  products:
+    description: "Product catalog information."
+    grain: "One row per product."
+    primary_key:
+      - product_id
+    columns:
+      product_id:
+        description: "Unique product identifier."
+      product_category_name:
+        description: >
+          Product category in Portuguese. Some non-null categories do not
+          have a corresponding English translation.
+      product_name_lenght:
+        description: "Length of the product name."
+      product_description_lenght:
+        description: "Length of the product description."
+      product_photos_qty:
+        description: "Number of product photos."
+      product_weight_g:
+        description: "Product weight in grams."
+      product_length_cm:
+        description: "Product length in centimeters."
+      product_height_cm:
+        description: "Product height in centimeters."
+      product_width_cm:
+        description: "Product width in centimeters."
+
+  orders:
+    description: >
+      Orders placed by customers, including status and lifecycle timestamps.
+    grain: "One row per order."
+    primary_key:
+      - order_id
+    columns:
+      order_id:
+        description: "Unique order identifier."
+      customer_id:
+        description: >
+          Customer identifier for this order. Join to customers.customer_id.
+      order_status:
+        description: "Current recorded status of the order."
+      order_purchase_timestamp:
+        description: "Timestamp when the customer placed the order."
+      order_approved_at:
+        description: "Timestamp when the order payment was approved."
+      order_delivered_carrier_date:
+        description: "Timestamp when the order was handed to the carrier."
+      order_delivered_customer_date:
+        description: "Timestamp when the order was delivered to the customer."
+      order_estimated_delivery_date:
+        description: "Estimated delivery date provided for the order."
+
+  order_items:
+    description: >
+      Individual product line items belonging to orders.
+    grain: "One row per order_id and order_item_id combination."
+    primary_key:
+      - order_id
+      - order_item_id
+    columns:
+      order_id:
+        description: "Order containing the item."
+      order_item_id:
+        description: "Sequence number of the item within an order."
+      product_id:
+        description: "Product purchased."
+      seller_id:
+        description: "Seller responsible for the item."
+      shipping_limit_date:
+        description: "Seller shipping deadline for the item."
+      price:
+        description: "Item price excluding freight."
+      freight_value:
+        description: "Freight charge associated with the item."
+
+  order_payments:
+    description: "Payment transactions associated with orders."
+    grain: "One row per order and payment sequence."
+    primary_key:
+      - order_id
+      - payment_sequential
+    columns:
+      order_id:
+        description: "Order associated with the payment."
+      payment_sequential:
+        description: "Sequence number when an order has multiple payment records."
+      payment_type:
+        description: "Payment method."
+      payment_installments:
+        description: "Number of installments."
+      payment_value:
+        description: "Recorded monetary value of the payment."
+
+  order_reviews:
+    description: "Customer reviews associated with orders."
+    grain: "One row per review_id and order_id combination."
+    primary_key:
+      - review_id
+      - order_id
+    columns:
+      review_id:
+        description: "Review identifier."
+      order_id:
+        description: "Order being reviewed."
+      review_score:
+        description: "Numeric review score."
+      review_comment_title:
+        description: "Optional review title."
+      review_comment_message:
+        description: "Optional review text."
+      review_creation_date:
+        description: "Date the review was created."
+      review_answer_timestamp:
+        description: "Timestamp associated with the review answer."
+
+  geolocation:
+    description: >
+      Geographic coordinates associated with Brazilian ZIP-code prefixes.
+    grain: >
+      A geographic observation for a ZIP-code prefix. ZIP-code prefix is
+      not unique in this table.
+    primary_key: []
+    columns:
+      geolocation_zip_code_prefix:
+        description: "ZIP-code prefix associated with the geographic observation."
+      geolocation_lat:
+        description: "Latitude."
+      geolocation_lng:
+        description: "Longitude."
+      geolocation_city:
+        description: "City."
+      geolocation_state:
+        description: "State abbreviation."
+
+relationships:
+
+  orders_to_customers:
+    from: "orders.customer_id"
+    to: "customers.customer_id"
+    relationship: "many-to-one"
+
+  order_items_to_orders:
+    from: "order_items.order_id"
+    to: "orders.order_id"
+    relationship: "many-to-one"
+
+  order_items_to_products:
+    from: "order_items.product_id"
+    to: "products.product_id"
+    relationship: "many-to-one"
+
+  order_items_to_sellers:
+    from: "order_items.seller_id"
+    to: "sellers.seller_id"
+    relationship: "many-to-one"
+
+  order_payments_to_orders:
+    from: "order_payments.order_id"
+    to: "orders.order_id"
+    relationship: "many-to-one"
+
+  order_reviews_to_orders:
+    from: "order_reviews.order_id"
+    to: "orders.order_id"
+    relationship: "many-to-one"
+
+  products_to_category_translation:
+    from: "products.product_category_name"
+    to: "product_category_translation.product_category_name"
+    relationship: "many-to-one"
+    enforced_foreign_key: false
+    warning: >
+      Use a LEFT JOIN when English category names are optional because some
+      product category values do not have a matching translation.
+
+semantic_rules:
+
+  customer_identity:
+    rule: >
+      customer_id identifies the customer record associated with a specific
+      order, while customer_unique_id represents the underlying customer
+      identity across orders.
+    guidance: >
+      Use customer_unique_id when the question asks for unique customers or
+      repeat customers across multiple orders.
+
+  order_grain:
+    rule: >
+      orders contains one row per order, while order_items and order_payments
+      may contain multiple rows for the same order.
+    guidance: >
+      Avoid blindly joining multiple one-to-many tables before aggregation,
+      because doing so can multiply rows and inflate sums or counts.
+
+  product_categories:
+    rule: >
+      products.product_category_name contains Portuguese category names.
+      product_category_translation provides English category names.
+    guidance: >
+      Prefer product_category_name_english when a question refers to product
+      categories in English.
+
+  geolocation:
+    rule: >
+      geolocation_zip_code_prefix is not unique.
+    guidance: >
+      Do not treat geolocation_zip_code_prefix as a primary key or assume
+      joining directly to geolocation produces exactly one row per customer
+      or seller.

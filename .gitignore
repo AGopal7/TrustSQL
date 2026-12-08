@@ -1,0 +1,33 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Temporary and backup files
+Untitled.ipynb
+src/run_batch_broken.txt
+src/*_backup.py
+
+# Local databases and logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Local credentials
+*.pem
+*.key
+
+# Large raw dataset files
+data/raw/olist_geolocation_dataset.csv
