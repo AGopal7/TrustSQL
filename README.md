@@ -65,6 +65,20 @@ The PostgreSQL database contains nine tables:
 
 The dataset supports analytical questions involving orders,
 customers, revenue, payments, reviews, products, and delivery.
+### Dataset Availability
+
+TrustSQL uses the Olist Brazilian E-Commerce dataset, consisting of nine CSV files.
+
+The large `olist_geolocation_dataset.csv` file is excluded from GitHub to keep the repository manageable.
+
+To reproduce the database:
+
+1. Download the Olist Brazilian E-Commerce dataset from its original distribution.
+2. Place `olist_geolocation_dataset.csv` in `data/raw/`.
+3. Ensure all nine CSV files are present.
+4. Follow the database recreation instructions in Section 13.
+
+The database loader requires all nine CSV files. The geolocation CSV contains 1,000,163 records in the dataset used for this experiment.
 
 ## 5. TrustSQL Semantic Layer
 
@@ -749,6 +763,28 @@ All nine tests passed successfully.
 The unit tests use mocked pipeline components where appropriate and do not modify the saved experimental results.
 
 The pipeline currently operates on benchmark question IDs. Support for arbitrary unseen natural-language questions remains future work.
+
+### Asking New Natural-Language Questions
+
+TrustSQL supports questions outside the original 60-question benchmark through src/ask_question.py.
+
+Generate Baseline and TrustSQL queries without executing them:
+
+python src/ask_question.py "How many orders are in the database?"
+
+Generate and execute both queries using the restricted PostgreSQL execution pipeline:
+
+python src/ask_question.py "How many orders are in the database?" --execute
+
+The system automatically constructs both prompts, generates SQL using the controlled Qwen model, and optionally executes the queries.
+
+Successful execution was verified for an unseen order-count question. Both approaches returned 99,441 orders.
+
+A more complex unseen seller-revenue question produced SQL execution errors. These errors were reported correctly.
+
+The system does not guarantee correct SQL for every unseen question. Unseen questions do not have frozen gold answers, so execution success alone does not establish semantic correctness.
+
+The automated test suite contains 12 tests, all of which passed.
 
 ## 14. Results Visualization
 
