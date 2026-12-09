@@ -516,6 +516,33 @@ The observed accuracy improvement was **21.67 percentage points**, with a **95% 
 
 These findings provide statistical evidence that TrustSQL outperformed Baseline on the evaluated benchmark. However, the results are limited to the selected dataset, language model, and benchmark questions. Additional experiments would be required to establish generalizability.
 
+### Exploratory SQL Generation Latency
+
+A supplementary latency experiment measured wall-clock SQL-generation time using the controlled Qwen 2.5 7B model.
+
+Six benchmark questions were selected: Q001, Q011, Q021, Q031, Q041, and Q053.
+
+Each question was generated once under Baseline and once under TrustSQL, producing 12 timed model calls.
+
+| Metric | Baseline | TrustSQL |
+|---|---:|---:|
+| Mean generation latency | 6.79 seconds | 29.53 seconds |
+| Median generation latency | 2.91 seconds | 29.40 seconds |
+
+TrustSQL exhibited higher generation latency on all six tested questions.
+
+The observed mean difference was 22.74 seconds, with TrustSQL requiring approximately 4.35 times the mean generation time of Baseline.
+
+These results suggest a possible accuracy-versus-generation-time trade-off.
+
+However, the experiment was exploratory. It included only six questions and one generation per condition. Wall-clock measurements included Ollama invocation overhead, and model warm-up or caching effects may have influenced the results.
+
+The experiment did not measure PostgreSQL execution latency or complete end-to-end response time.
+
+The measurements are stored in `results/latency_experiment.csv`.
+
+The latency experiment was conducted separately from the frozen 60-question accuracy evaluation and did not alter the original generated SQL or accuracy results.
+
 ## 11. Error Analysis
 
 ### SQL Execution Error Taxonomy
@@ -826,7 +853,7 @@ The experiment has several limitations:
 - Generated SQL may execute successfully while producing
   incorrect business results.
 - Results depend on the selected numerical comparison rules.
-- Latency was not systematically measured. The experiments       focused on SQL execution correctness and query validity rather than generation speed or end-to-end response time. Future work could compare latency and computational overhead between schema-only and semantic-aware prompting.
+- Latency was evaluated only in a small exploratory six-question experiment; comprehensive generation, execution, and end-to-end latency benchmarking remains future work.The experiments       focused on SQL execution correctness and query validity rather than generation speed or end-to-end response time. Future work could compare latency and computational overhead between schema-only and semantic-aware prompting.
 
 ## 16. Future Work
 

@@ -1,0 +1,13 @@
+question_id,condition,latency_seconds,status,error
+Q001,baseline,26.314,success,
+Q001,trustsql,29.253,success,
+Q011,baseline,2.578,success,
+Q011,trustsql,29.553,success,
+Q021,baseline,3.113,success,
+Q021,trustsql,16.188,success,
+Q031,baseline,4.266,success,
+Q031,trustsql,32.729,success,
+Q041,baseline,2.699,success,
+Q041,trustsql,23.575,success,
+Q053,baseline,1.767,success,
+Q053,trustsql,45.859,success,
