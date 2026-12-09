@@ -764,6 +764,8 @@ The unit tests use mocked pipeline components where appropriate and do not modif
 
 The pipeline currently operates on benchmark question IDs. Support for arbitrary unseen natural-language questions remains future work.
 
+Isolated environment verification: A fresh Python virtual environment was created using python -m venv .venv. Dependencies were successfully installed using .venv/bin/python -m pip install -r requirements.txt. All 12 unit tests passed using .venv/bin/python -m unittest discover -s tests -p "test_*.py" -v. This verifies Python dependency installation and unit testing in an isolated environment, but does not constitute full reproduction on a separate machine.
+
 ### Asking New Natural-Language Questions
 
 TrustSQL supports questions outside the original 60-question benchmark through src/ask_question.py.
