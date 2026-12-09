@@ -281,6 +281,19 @@ The final regression test preserved the original tolerance-aware accuracy result
 
 These safeguards reduce the risk of unintended database modifications and uncontrolled query execution. However, they do not constitute a complete security sandbox. Additional SQL validation and resource isolation may be necessary when executing arbitrary untrusted queries.
 
+### Evaluation Scope and Limitations
+
+The 60-question benchmark was evaluated using frozen reference SQL outputs. Generated queries were executed against PostgreSQL, and their results were compared with the corresponding gold answers.
+
+Numerical comparisons use relative and absolute tolerances of `1e-9`. Text values are compared exactly, and row and column counts must match.
+
+The evaluator compares result rows in their returned order. Consequently, semantically equivalent queries returning rows in different orders may be classified as incorrect.
+
+Benchmark completeness was verified for all 60 question IDs, reference SQL queries, and gold-result entries. However, every gold answer was not independently audited manually.
+
+The unseen-question interface supports natural-language questions outside the benchmark. Because these questions do not have frozen gold answers, successful SQL execution does not automatically establish semantic correctness.
+
+The project therefore distinguishes SQL executability from answer correctness and reports both successful results and execution failures.
 ## 10. Experimental Results
 
 ### Overall Accuracy
