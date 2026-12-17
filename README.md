@@ -296,7 +296,9 @@ The unseen-question interface supports natural-language questions outside the be
 The project therefore distinguishes SQL executability from answer correctness and reports both successful results and execution failures.
 ## 10. Experimental Results
 
-### Overall Accuracy
+> **Reading guide.** Sections below are labeled *Original* or *Controlled*. The controlled experiment (temperature 0, seed 42, top-p 1) is the primary result: 41/60 vs 30/60, exact McNemar p = 0.0127 (recomputed from the paired outcomes 27/14/3/16). The original experiment (41/60 vs 28/60, p = 0.004425) is reported separately and the two runs are never pooled.
+
+### Original Experiment: Overall Accuracy
 
 | Metric | Baseline | TrustSQL |
 |---|---:|---:|
@@ -332,7 +334,7 @@ All 60 question pairs and raw-schema sections were checked for consistency.
 
 The experiment generated 120 SQL queries, which were evaluated against frozen gold-standard results using numerical tolerance.
 
-### Overall Accuracy
+### Controlled Experiment: Overall Accuracy
 
 | Metric | Baseline | TrustSQL |
 |---|---:|---:|
@@ -373,7 +375,7 @@ The difference was statistically significant at the 0.05 level on the evaluated 
 
 The largest improvements occurred in business-metric and join questions.
 
-### Accuracy by Difficulty
+### Controlled Experiment: Accuracy by Difficulty
 
 | Difficulty | Baseline | TrustSQL |
 |---|---:|---:|
@@ -466,7 +468,7 @@ python src/plot_controlled.py
 
 The original and controlled SQL outputs should be preserved. Regenerating SQL constitutes a new experimental run and may produce different outputs.
 
-### Accuracy by Category
+### Original Experiment: Accuracy by Category
 
 | Category | Baseline | TrustSQL |
 |---|---:|---:|
@@ -480,7 +482,7 @@ The original and controlled SQL outputs should be preserved. Regenerating SQL co
 The largest improvements occurred in business-metric, join,
 and time-based questions.
 
-### Accuracy by Difficulty
+### Original Experiment: Accuracy by Difficulty
 
 | Difficulty | Baseline | TrustSQL |
 |---|---:|---:|
@@ -493,7 +495,7 @@ hard-difficulty questions.
 
 Baseline performed better on easy questions.
 
-### Statistical Significance Analysis
+### Original Experiment: Statistical Significance Analysis
 
 A paired statistical analysis was conducted to evaluate the difference in answer accuracy between Baseline and TrustSQL across the 60 benchmark questions.
 
@@ -796,9 +798,9 @@ To run the automated unit tests:
 
 `python -m unittest discover -s tests -p "test_*.py" -v`
 
-The test suite contains nine tests covering numerical tolerance, exact matching, row and column mismatches, missing results, invalid question identifiers, and pipeline orchestration.
+The test suite contains 12 tests covering numerical tolerance, exact matching, row and column mismatches, missing results, invalid question identifiers, and pipeline orchestration.
 
-All nine tests passed successfully.
+All 12 tests passed successfully.
 
 The unit tests use mocked pipeline components where appropriate and do not modify the saved experimental results.
 
@@ -836,7 +838,15 @@ The project produces three comparison charts:
 2. Accuracy by Category
 3. Accuracy by Difficulty
 
-Charts are saved in the results directory.
+Charts are saved in the results directory. Original-experiment charts are produced by `src/plot_results.py`; controlled-experiment charts by `src/plot_controlled.py`, which currently uses values typed into the script (values were checked against the evaluation output).
+
+## 14a. One-Command Setup and Full Run (proposed)
+
+    bash scripts/setup_db.sh            # creates DB `trustsql`, loads data, creates read-only role
+    ollama create trustsql-qwen-controlled -f Modelfile.controlled
+    python scripts/run_all.py           # evaluates all 60 questions, prints summary + McNemar p
+
+`scripts/run_all.py` reuses existing SQL outputs (it never overwrites them), so it re-evaluates rather than regenerates.
 
 ## 15. Limitations
 
