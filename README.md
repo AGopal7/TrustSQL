@@ -1,5 +1,6 @@
 # TrustSQL: Improving Text-to-SQL Accuracy with Semantic Context
 
+
 ## 1. Project Overview
 
 TrustSQL is a text-to-SQL research project investigating whether
